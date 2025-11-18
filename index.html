@@ -1,0 +1,596 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manga Hafıza Oyunu</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Comic Neue', cursive, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            color: #fff;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 800px;
+            width: 100%;
+            text-align: center;
+        }
+
+        header {
+            margin-bottom: 30px;
+        }
+
+        h1 {
+            font-size: 3rem;
+            margin-bottom: 15px;
+            background: linear-gradient(45deg, #ff6b6b, #ffa36c);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .subtitle {
+            font-size: 1.2rem;
+            color: #a5b1c2;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .game-info {
+            display: flex;
+            justify-content: space-between;
+            background: rgba(255, 255, 255, 0.1);
+            padding: 15px 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .info-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .info-label {
+            font-size: 0.9rem;
+            color: #a5b1c2;
+            margin-bottom: 5px;
+        }
+
+        .info-value {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #ffeaa7;
+        }
+
+        .game-board {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .card {
+            height: 120px;
+            background: linear-gradient(135deg, #e74c3c, #e67e22);
+            border-radius: 10px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            transform-style: preserve-3d;
+            transition: transform 0.5s;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+            position: relative;
+        }
+
+        .card.flipped {
+            transform: rotateY(180deg);
+        }
+
+        .card-front, .card-back {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden;
+            border-radius: 10px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .card-front {
+            background: linear-gradient(135deg, #2c3e50, #3498db);
+            transform: rotateY(180deg);
+            overflow: hidden;
+        }
+
+        .card-back {
+            background: linear-gradient(135deg, #e74c3c, #e67e22);
+            font-size: 2.5rem;
+        }
+
+        .card img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            border-radius: 10px;
+        }
+
+        .card.matched {
+            visibility: hidden;
+        }
+
+        .controls {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        button {
+            background: linear-gradient(45deg, #e74c3c, #e67e22);
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 50px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+        }
+
+        button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.4);
+        }
+
+        button:active {
+            transform: translateY(1px);
+        }
+
+        button:disabled {
+            background: #7f8c8d;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        .message {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 100;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s ease;
+        }
+
+        .message.active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .message-content {
+            background: linear-gradient(135deg, #1a1a2e, #16213e);
+            padding: 40px;
+            border-radius: 15px;
+            text-align: center;
+            max-width: 500px;
+            width: 90%;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+            border: 2px solid #e74c3c;
+        }
+
+        .message h2 {
+            font-size: 2.5rem;
+            margin-bottom: 20px;
+            color: #ffa36c;
+        }
+
+        .message p {
+            font-size: 1.2rem;
+            margin-bottom: 30px;
+            color: #dfe6e9;
+        }
+
+        .difficulty {
+            margin-bottom: 20px;
+        }
+
+        .difficulty-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .difficulty-btn {
+            padding: 8px 15px;
+            font-size: 0.9rem;
+        }
+
+        .difficulty-btn.active {
+            background: linear-gradient(45deg, #2ecc71, #27ae60);
+        }
+
+        footer {
+            margin-top: 20px;
+            color: #a5b1c2;
+            font-size: 0.9rem;
+        }
+
+        @media (max-width: 600px) {
+            .game-board {
+                grid-template-columns: repeat(3, 1fr);
+            }
+            
+            .card {
+                height: 100px;
+            }
+            
+            h1 {
+                font-size: 2.2rem;
+            }
+            
+            .game-info {
+                flex-direction: column;
+                gap: 15px;
+            }
+            
+            .controls {
+                flex-direction: column;
+                align-items: center;
+            }
+            
+            button {
+                width: 80%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Manga Hafıza Oyunu</h1>
+            <p class="subtitle">Kartları çevirerek aynı manga karakterlerini eşleştirmeye çalışın!</p>
+        </header>
+
+        <div class="game-info">
+            <div class="info-item">
+                <div class="info-label">Hamle</div>
+                <div class="info-value" id="moves">0</div>
+            </div>
+            <div class="info-item">
+                <div class="info-label">Zaman</div>
+                <div class="info-value" id="timer">0s</div>
+            </div>
+            <div class="info-item">
+                <div class="info-label">Eşleşen</div>
+                <div class="info-value" id="matches">0/8</div>
+            </div>
+        </div>
+
+        <div class="difficulty">
+            <div class="info-label">Zorluk Seviyesi</div>
+            <div class="difficulty-buttons">
+                <button class="difficulty-btn active" data-difficulty="easy">Kolay (4x4)</button>
+                <button class="difficulty-btn" data-difficulty="medium">Orta (4x5)</button>
+                <button class="difficulty-btn" data-difficulty="hard">Zor (5x6)</button>
+            </div>
+        </div>
+
+        <div class="game-board" id="gameBoard">
+            <!-- Kartlar burada oluşturulacak -->
+        </div>
+
+        <div class="controls">
+            <button id="startBtn">Oyunu Başlat</button>
+            <button id="restartBtn" disabled>Yeniden Başlat</button>
+            <button id="hintBtn" disabled>İpucu</button>
+        </div>
+
+        <div class="message" id="message">
+            <div class="message-content">
+                <h2>Tebrikler!</h2>
+                <p id="messageText">Oyunu başarıyla tamamladınız!</p>
+                <button id="playAgainBtn">Tekrar Oyna</button>
+            </div>
+        </div>
+
+        <footer>
+            <p>Manga Hafıza Oyunu &copy; 2025 - Tüm hakları saklıdır</p>
+        </footer>
+    </div>
+
+    <script>
+        // DOM elementleri
+        const gameBoard = document.getElementById('gameBoard');
+        const movesDisplay = document.getElementById('moves');
+        const timerDisplay = document.getElementById('timer');
+        const matchesDisplay = document.getElementById('matches');
+        const startBtn = document.getElementById('startBtn');
+        const restartBtn = document.getElementById('restartBtn');
+        const hintBtn = document.getElementById('hintBtn');
+        const message = document.getElementById('message');
+        const messageText = document.getElementById('messageText');
+        const playAgainBtn = document.getElementById('playAgainBtn');
+        const difficultyBtns = document.querySelectorAll('.difficulty-btn');
+
+        // Oyun değişkenleri
+        let cards = [];
+        let flippedCards = [];
+        let matchedPairs = 0;
+        let moves = 0;
+        let timer = 0;
+        let timerInterval;
+        let gameStarted = false;
+        let totalPairs = 8;
+        let boardSize = { rows: 4, cols: 4 };
+        let difficulty = 'easy';
+
+        // Manga karakterleri
+        const mangaCharacters = [
+            { name: "Naruto", image: "https://i.pinimg.com/736x/6f/6f/6f/6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f.jpg" },
+            { name: "Sakura", image: "https://i.pinimg.com/736x/0f/6d/3f/0f6d3f6c8d4b4e4b4e4b4e4b4e4b4e4b.jpg" },
+            { name: "Sasuke", image: "https://i.pinimg.com/736x/7a/7a/7a/7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a.jpg" },
+            { name: "Hinata", image: "https://i.pinimg.com/736x/1a/1a/1a/1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a.jpg" },
+            { name: "Luffy", image: "https://i.pinimg.com/736x/0a/0a/0a/0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a.jpg" },
+            { name: "Zoro", image: "https://i.pinimg.com/736x/8b/8b/8b/8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b.jpg" },
+            { name: "Goku", image: "https://i.pinimg.com/736x/9c/9c/9c/9c9c9c9c9c9c9c9c9c9c9c9c9c9c9c9c.jpg" },
+            { name: "Vegeta", image: "https://i.pinimg.com/736x/2b/2b/2b/2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b.jpg" },
+            { name: "Eren", image: "https://i.pinimg.com/736x/1b/1b/1b/1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b.jpg" },
+            { name: "Mikasa", image: "https://i.pinimg.com/736x/2b/2b/2b/2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b.jpg" },
+            { name: "Levi", image: "https://i.pinimg.com/736x/3c/3c/3c/3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c.jpg" },
+            { name: "Kirito", image: "https://i.pinimg.com/736x/4d/4d/4d/4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d.jpg" },
+            { name: "Asuna", image: "https://i.pinimg.com/736x/5e/5e/5e/5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e.jpg" },
+            { name: "Tanjiro", image: "https://i.pinimg.com/736x/6f/6f/6f/6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f.jpg" },
+            { name: "Nezuko", image: "https://i.pinimg.com/736x/7a/7a/7a/7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a.jpg" }
+        ];
+
+        // Zorluk seviyeleri
+        const difficultySettings = {
+            easy: { rows: 4, cols: 4, pairs: 8 },
+            medium: { rows: 4, cols: 5, pairs: 10 },
+            hard: { rows: 5, cols: 6, pairs: 15 }
+        };
+
+        // Oyunu başlat
+        function startGame() {
+            resetGame();
+            gameStarted = true;
+            startBtn.disabled = true;
+            restartBtn.disabled = false;
+            hintBtn.disabled = false;
+            
+            // Zamanlayıcıyı başlat
+            timerInterval = setInterval(() => {
+                timer++;
+                timerDisplay.textContent = `${timer}s`;
+            }, 1000);
+            
+            createBoard();
+        }
+
+        // Oyun tahtasını oluştur
+        function createBoard() {
+            gameBoard.innerHTML = '';
+            gameBoard.style.gridTemplateColumns = `repeat(${boardSize.cols}, 1fr)`;
+            
+            // Karakterleri seç ve çiftler oluştur
+            const selectedCharacters = [...mangaCharacters]
+                .sort(() => 0.5 - Math.random())
+                .slice(0, totalPairs);
+            
+            const cardValues = [...selectedCharacters, ...selectedCharacters]
+                .sort(() => 0.5 - Math.random());
+            
+            cards = cardValues.map((character, index) => {
+                return {
+                    id: index,
+                    character: character,
+                    flipped: false,
+                    matched: false
+                };
+            });
+            
+            // Kartları oluştur
+            cards.forEach(card => {
+                const cardElement = document.createElement('div');
+                cardElement.className = 'card';
+                cardElement.dataset.id = card.id;
+                
+                cardElement.innerHTML = `
+                    <div class="card-front">
+                        <img src="${card.character.image}" alt="${card.character.name}">
+                    </div>
+                    <div class="card-back">
+                        <span>?</span>
+                    </div>
+                `;
+                
+                cardElement.addEventListener('click', () => flipCard(card, cardElement));
+                gameBoard.appendChild(cardElement);
+            });
+        }
+
+        // Kart çevirme
+        function flipCard(card, cardElement) {
+            if (!gameStarted || card.flipped || flippedCards.length === 2 || card.matched) {
+                return;
+            }
+            
+            card.flipped = true;
+            cardElement.classList.add('flipped');
+            flippedCards.push(card);
+            
+            if (flippedCards.length === 2) {
+                moves++;
+                movesDisplay.textContent = moves;
+                
+                checkForMatch();
+            }
+        }
+
+        // Eşleşme kontrolü
+        function checkForMatch() {
+            const [card1, card2] = flippedCards;
+            
+            if (card1.character.name === card2.character.name) {
+                // Eşleşme bulundu
+                card1.matched = true;
+                card2.matched = true;
+                
+                matchedPairs++;
+                matchesDisplay.textContent = `${matchedPairs}/${totalPairs}`;
+                
+                // Kartları gizle
+                setTimeout(() => {
+                    document.querySelector(`.card[data-id="${card1.id}"]`).classList.add('matched');
+                    document.querySelector(`.card[data-id="${card2.id}"]`).classList.add('matched');
+                    
+                    flippedCards = [];
+                    
+                    // Oyun bitti mi kontrol et
+                    if (matchedPairs === totalPairs) {
+                        endGame();
+                    }
+                }, 500);
+            } else {
+                // Eşleşme yok, kartları geri çevir
+                setTimeout(() => {
+                    card1.flipped = false;
+                    card2.flipped = false;
+                    
+                    document.querySelector(`.card[data-id="${card1.id}"]`).classList.remove('flipped');
+                    document.querySelector(`.card[data-id="${card2.id}"]`).classList.remove('flipped');
+                    
+                    flippedCards = [];
+                }, 1000);
+            }
+        }
+
+        // İpucu ver
+        function giveHint() {
+            if (!gameStarted || flippedCards.length > 0) return;
+            
+            const unmatchedCards = cards.filter(card => !card.matched && !card.flipped);
+            if (unmatchedCards.length < 2) return;
+            
+            // Rastgele iki eşleşmemiş kartı göster
+            const randomCards = [...unmatchedCards].sort(() => 0.5 - Math.random()).slice(0, 2);
+            
+            randomCards.forEach(card => {
+                const cardElement = document.querySelector(`.card[data-id="${card.id}"]`);
+                cardElement.classList.add('flipped');
+                
+                setTimeout(() => {
+                    cardElement.classList.remove('flipped');
+                }, 1000);
+            });
+            
+            // İpucu butonunu geçici olarak devre dışı bırak
+            hintBtn.disabled = true;
+            setTimeout(() => {
+                hintBtn.disabled = false;
+            }, 3000);
+        }
+
+        // Oyunu bitir
+        function endGame() {
+            clearInterval(timerInterval);
+            gameStarted = false;
+            
+            // Mesajı göster
+            let score = Math.max(1000 - (moves * 10) - (timer * 2), 100);
+            messageText.textContent = `Tebrikler! Oyunu ${moves} hamlede ve ${timer} saniyede tamamladınız. Skorunuz: ${score}`;
+            message.classList.add('active');
+        }
+
+        // Oyunu sıfırla
+        function resetGame() {
+            clearInterval(timerInterval);
+            
+            cards = [];
+            flippedCards = [];
+            matchedPairs = 0;
+            moves = 0;
+            timer = 0;
+            
+            movesDisplay.textContent = '0';
+            timerDisplay.textContent = '0s';
+            matchesDisplay.textContent = `0/${totalPairs}`;
+            
+            gameBoard.innerHTML = '';
+            message.classList.remove('active');
+        }
+
+        // Zorluk seviyesini ayarla
+        function setDifficulty(level) {
+            difficulty = level;
+            const settings = difficultySettings[level];
+            boardSize.rows = settings.rows;
+            boardSize.cols = settings.cols;
+            totalPairs = settings.pairs;
+            
+            // Aktif butonu güncelle
+            difficultyBtns.forEach(btn => {
+                btn.classList.remove('active');
+                if (btn.dataset.difficulty === level) {
+                    btn.classList.add('active');
+                }
+            });
+            
+            // Eğer oyun başlamışsa, tahtayı yeniden oluştur
+            if (gameStarted) {
+                resetGame();
+                startGame();
+            }
+        }
+
+        // Event listener'lar
+        startBtn.addEventListener('click', startGame);
+        restartBtn.addEventListener('click', () => {
+            resetGame();
+            startGame();
+        });
+        hintBtn.addEventListener('click', giveHint);
+        playAgainBtn.addEventListener('click', () => {
+            resetGame();
+            startGame();
+        });
+
+        difficultyBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                setDifficulty(btn.dataset.difficulty);
+            });
+        });
+
+        // Oyun yüklendiğinde kolay seviyeyi ayarla
+        document.addEventListener('DOMContentLoaded', () => {
+            setDifficulty('easy');
+        });
+    </script>
+</body>
+</html>
